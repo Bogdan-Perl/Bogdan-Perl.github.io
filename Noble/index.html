@@ -236,6 +236,9 @@
     if (m === "0") localStorage.removeItem("noble_me");
     me = localStorage.getItem("noble_me") === "1";
   } catch (e) {}
+  // Claude's checks never count either: a copy of the page served anywhere but the live site
+  // (localhost previews) or a visit tagged ?c=claude_... sends nothing to Google or Meta.
+  if (location.hostname !== "bogdan-perl.github.io" || c.indexOf("claude_") === 0) me = true;
   if (me) { PIXEL_ID = ""; GA_ID = ""; }
 
   // Google Analytics (stream "Noble landing page" in the noble-93757 property). The ad token becomes the
