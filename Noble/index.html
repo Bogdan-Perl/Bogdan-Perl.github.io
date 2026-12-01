@@ -253,7 +253,10 @@
     window.gtag = function () { dataLayer.push(arguments); };
     gtag('js', new Date());
     gtag('set', 'user_properties', { lp_variant: v });
-    var cfg = { lp_variant: v };
+    // Google's automatic page_view never carries lp_variant (checked 2026-12-01 with the hits captured
+    // and blocked), so every visit also sends an lp_view event with it: visitors per version = lp_view
+    // by "Landing page version", taps per version = app_store_click by the same.
+    var cfg = {};
     if (c !== "web" && !/[?&]utm_/.test(location.search)) {
       var organic = c.indexOf("org_") === 0;
       var u = new URL(location.href);
@@ -266,6 +269,7 @@
       cfg.page_location = u.toString();
     }
     gtag('config', GA_ID, cfg);
+    gtag('event', 'lp_view', { lp_variant: v });
   }
 
   if (PIXEL_ID) {
