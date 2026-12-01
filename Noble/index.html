@@ -79,6 +79,7 @@
   var PROVIDER_TOKEN = "128888572";
   var PIXEL_ID = "2065784714137116";
   var APP_ID = "6768127748";
+  var GA_ID = "G-5CXQEXEQEJ";
 
   // Each ad opens this page as ...?c=<token>; the token becomes the App Store campaign (ct)
   // so App Store Connect can count downloads per ad concept.
@@ -91,6 +92,38 @@
   var storeURL = PROVIDER_TOKEN
     ? "https://apps.apple.com/app/apple-store/id" + APP_ID + "?pt=" + encodeURIComponent(PROVIDER_TOKEN) + "&ct=" + encodeURIComponent(c) + "&mt=8"
     : "https://apps.apple.com/app/id" + APP_ID;
+
+  // Bogdan's own devices: open the page once with ?me=1 and that browser is never counted again
+  // (?me=0 turns counting back on). Skips both Google Analytics and the Meta Pixel.
+  var me = false;
+  try {
+    var m = new URLSearchParams(location.search).get("me");
+    if (m === "1") localStorage.setItem("noble_me", "1");
+    if (m === "0") localStorage.removeItem("noble_me");
+    me = localStorage.getItem("noble_me") === "1";
+  } catch (e) {}
+  if (me) { PIXEL_ID = ""; GA_ID = ""; }
+
+  // Google Analytics (stream "Noble landing page" in the noble-93757 property). The ad token becomes the
+  // campaign: org_* = Instagram/Facebook profile links (organic), anything else = Meta ads.
+  if (GA_ID) {
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    var cfg = {};
+    if (c !== "web" && !/[?&]utm_/.test(location.search)) {
+      var organic = c.indexOf("org_") === 0;
+      var u = new URL(location.href);
+      u.searchParams.set("utm_source", organic ? "instagram" : "meta");
+      u.searchParams.set("utm_medium", organic ? "social" : "paid_social");
+      u.searchParams.set("utm_campaign", c);
+      cfg.page_location = u.toString();
+    }
+    gtag('config', GA_ID, cfg);
+  }
 
   if (PIXEL_ID) {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -107,6 +140,7 @@
     links[i].href = storeURL;
     links[i].addEventListener('click', function () {
       try { if (window.fbq) fbq('trackCustom', 'AppStoreClick', { campaign: c }); } catch (e) {}
+      try { if (GA_ID && window.gtag) gtag('event', 'app_store_click', { campaign: c }); } catch (e) {}
     });
   }
 })();
