@@ -105,7 +105,8 @@
   if (me) { PIXEL_ID = ""; GA_ID = ""; }
 
   // Google Analytics (stream "Noble landing page" in the noble-93757 property). The ad token becomes the
-  // campaign: org_* = Instagram/Facebook profile links (organic), anything else = Meta ads.
+  // campaign: org_* = profile links in organic posts (org_social/org_instagram = Instagram bio,
+  // org_facebook = Facebook Page), anything else = Meta ads.
   if (GA_ID) {
     var s = document.createElement('script'); s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
@@ -117,7 +118,9 @@
     if (c !== "web" && !/[?&]utm_/.test(location.search)) {
       var organic = c.indexOf("org_") === 0;
       var u = new URL(location.href);
-      u.searchParams.set("utm_source", organic ? "instagram" : "meta");
+      // org_social = the Instagram bio link (older name); any other org_<site> tag names its own site
+      var site = (c === "org_social" || c === "org_instagram") ? "instagram" : c.slice(4);
+      u.searchParams.set("utm_source", organic ? site : "meta");
       u.searchParams.set("utm_medium", organic ? "social" : "paid_social");
       u.searchParams.set("utm_campaign", c);
       cfg.page_location = u.toString();
