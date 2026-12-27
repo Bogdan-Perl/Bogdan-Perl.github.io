@@ -39,11 +39,21 @@
   document.head.appendChild(bar);
 
   // Inside other apps (Instagram, Mail and so on) there is no such bar, and a web link stays in there
+  var waiting;
   document.addEventListener("click", function (tap) {
     if (tap.target.id !== "open" || !invite()) return;
     location.href = "noble-friend:" + invite();
-    setTimeout(function () { if (!document.hidden) document.getElementById("stuck").className = "shown"; }, 4000);
+    clearTimeout(waiting);
+    waiting = setTimeout(function () {
+      var stuck = document.getElementById("stuck");
+      stuck.className = "shown";
+      stuck.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }, 4000);
   });
+  // Noble has come up over it, or they have gone somewhere else: then nothing is stuck
+  document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(waiting); });
+  // Another friend's link, opened in the page that is still there
+  addEventListener("hashchange", function () { location.reload(); });
 })();
 </script>
 <style>
@@ -84,8 +94,8 @@
   .elsewhere .again { display: block; }
   .then { margin: 24px 0 10px; }
   .or { margin: 12px 0 0; font-size: .94rem; opacity: .9; }
-  #stuck { margin: 14px 0 0; visibility: hidden; }
-  #stuck.shown { visibility: visible; }
+  #stuck { display: none; margin: 14px 0 0; }
+  #stuck.shown { display: block; }
   .box { margin: 0; padding: 16px 20px; border: 1px solid rgba(226, 190, 98, .45); border-radius: 16px; background: rgba(27, 45, 43, .55); }
   .store + .box, .on-phone + .box { margin-top: 28px; }
   footer { font-size: .8rem; opacity: .8; padding-top: 24px; }
@@ -101,12 +111,12 @@
   <p>Noble tells the story of the world, one short lesson at a time.</p>
   <a class="store" href="https://apps.apple.com/app/id6768127748">Get Noble on the App Store</a>
   <div class="on-phone">
-    <p class="then">Got Noble? Come back and tap here:</p>
+    <p class="then">Got the latest Noble? Come back and tap here:</p>
     <button class="open" id="open" type="button">Open in Noble</button>
+    <div role="status"><p id="stuck">Nothing opened? Get the latest Noble first, or open this page in Safari.</p></div>
     <p class="or">Or tap your friend's link again.</p>
-    <p id="stuck" role="status">Nothing opened? Get the latest Noble first, or open this page in Safari.</p>
   </div>
-  <p class="box cut">Get Noble first. Then tap your friend's link again.</p>
+  <p class="box cut">Get Noble first. Then tap your friend's link again. If nothing happens, ask for a new one.</p>
   <p class="box again">Open this link on your iPhone. That's where Noble lives.</p>
 </main>
 <footer>Noble is for iPhone. &middot; <a href="/Noble/privacy.html">Privacy</a> &middot; <a href="/Noble/support.html">Support</a></footer>
