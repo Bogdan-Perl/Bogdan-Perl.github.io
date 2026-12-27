@@ -50,8 +50,12 @@
       stuck.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }, 4000);
   });
-  // Noble has come up over it, or they have gone somewhere else: then nothing is stuck
-  document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(waiting); });
+  // Noble has come up over it, or they have gone somewhere else: then nothing is stuck, also when they come back
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) return;
+    clearTimeout(waiting);
+    document.getElementById("stuck").className = "";
+  });
   // Another friend's link, opened in the page that is still there
   addEventListener("hashchange", function () { location.reload(); });
 })();
@@ -59,8 +63,8 @@
 <style>
   * { box-sizing: border-box; }
   html { background: #1B2D2B; }
-  /* On an iPhone the page follows the text size of its owner */
-  @supports (font: -apple-system-body) { html { font: -apple-system-body; } }
+  /* On an iPhone the page follows the text size of its owner. Not in Safari on a Mac, where that size is too small */
+  @supports (font: -apple-system-body) and (-webkit-touch-callout: none) { html { font: -apple-system-body; } }
   body {
     margin: 0; min-height: 100vh; min-height: 100svh;
     display: flex; flex-direction: column; align-items: center;
